@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import type { ContactContent, ContactRequest, ContactResponse, UiLabels } from "@/shared/types";
 import AP_Icon from "@/app/components/AP_Icon";
+import { trackEvent } from "@/shared/analytics";
 
 const CONTACT_EVENT = "apex:open-contact";
 
@@ -63,6 +64,13 @@ export default function AP_ContactModal({ content, labels }: { content?: Contact
       const data = (await response.json()) as ContactResponse;
       if (!response.ok || !data.ok) throw new Error(data.ok ? (labels?.contactError ?? "") : data.error);
       setStatus("sent");
+      /*
+       * One lead, once, when the enquiry is actually in. This modal is the site's only
+       * lead form — every "talk to us" and "book a consultation" across the pages opens
+       * it — so this single line covers all of them. Name, email, company and message
+       * stay out of the event; they are already with the people who need them.
+       */
+      trackEvent("generate_lead");
     } catch (reason) {
       setStatus("error");
       setError(reason instanceof Error ? reason.message : (labels?.contactError ?? ""));

@@ -14,8 +14,16 @@ import {
   validEntityProfileUrl,
 } from "@/shared/seo";
 import type { Locale } from "@/shared/types";
+import AP_CookieBanner from "@/app/components/AP_CookieBanner";
+import { GTM_ID, consentBootstrap } from "@/shared/analytics";
 import AP_PublicOverlays from "@/app/components/AP_PublicOverlays";
 import AP_LiveContent from "@/app/components/AP_LiveContent";
+
+/**
+ * Google's own loader, written out rather than pulled from a helper package: it is the
+ * snippet Tag Assistant looks for, and one of these is the only one the site should have.
+ */
+const gtmLoader = `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM_ID}');`;
 
 async function requestLocale(): Promise<Locale> {
   const requestHeaders = await headers();
@@ -160,7 +168,29 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
+      <head>
+        {/*
+          Plain inline scripts rather than next/script, for two reasons that both matter
+          here. Order: these run in document order, so the consent defaults are in effect
+          before the container asks — a default set after GTM has started arrived too late
+          to hold anything back, and next/script queues both through React's runtime
+          instead. And visibility: Tag Assistant and anybody reading view-source expect
+          Google's own snippet in the head, not a string inside a hydration payload.
+        */}
+        <script dangerouslySetInnerHTML={{ __html: consentBootstrap }} />
+        <script dangerouslySetInnerHTML={{ __html: gtmLoader }} />
+      </head>
       <body>
+        {/* The scriptless fallback, immediately inside body as Google specifies. */}
+        <noscript>
+          <iframe
+            src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+            title="Google Tag Manager"
+          />
+        </noscript>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
@@ -168,6 +198,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {children}
         <AP_PublicOverlays caseStudy={content.caseStudy} social={content.social} contact={content.contact} labels={content.meta.labels} />
         <AP_LiveContent />
+        <AP_CookieBanner />
       </body>
     </html>
   );

@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { FooterContent, NavItem, SocialContent, UiLabels } from "@/shared/types";
 import AP_SocialLinks from "@/app/components/AP_SocialLinks";
 import AP_SubscribeForm from "@/app/components/AP_SubscribeForm";
+import AP_CookiePreferences from "@/app/components/AP_CookiePreferences";
 import { BRAND_LOGO, BRAND_LOGO_ALT } from "@/shared/brand";
 
 /* No media queries: one wrapping flex row of columns. */
@@ -66,6 +67,7 @@ export default function AP_Footer({ nav, content, social, logo = "/api/assets/lo
                 className="text-[10.5px] text-hx-muted transition-colors duration-150 hover:text-hx-cyanInk"
               >{link.label}</Link>
             ))}
+            <AP_CookiePreferences />
           </div>
         </div>
       </div>

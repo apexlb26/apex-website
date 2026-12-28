@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import type { SubscribeRequest, SubscribeResponse } from "@/shared/types";
 import { AP_TextBox } from "@/app/components/AP_TextBox";
+import { trackEvent } from "@/shared/analytics";
 
 export default function AP_SubscribeForm({ placeholder, cta, sending, success, error, className = "" }: { placeholder?: string; cta?: string; sending?: string; success?: string; error?: string; className?: string } = {}) {
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
@@ -30,6 +31,13 @@ export default function AP_SubscribeForm({ placeholder, cta, sending, success, e
       const data = (await response.json()) as SubscribeResponse;
       if (!response.ok || !data.ok) throw new Error(data.ok ? (error ?? "") : data.error);
       setState("sent");
+      /*
+       * After the server has confirmed it, and nowhere else. Fired on the click it would
+       * count the people who changed their mind, the ones whose address bounced, and the
+       * ones who pressed twice — all as subscribers. The address is deliberately not
+       * passed: marketing needs to know a signup happened, not who it was.
+       */
+      trackEvent("newsletter_signup");
       /*
        * The route answers in English. Prefer the CMS confirmation so an
        * Arabic reader is not thanked in the wrong language; the route's text
