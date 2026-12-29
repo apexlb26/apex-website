@@ -63,7 +63,13 @@ const sections: Section[] = [
     heading: "Where it is stored",
     paragraphs: [
       "The website runs on Render and its database is MongoDB Atlas. Submissions, including any CV you attach, are held in that database. Notification emails are delivered through our email provider. These providers process the information on our instructions in order to run the site.",
-      "[To be completed by APEX: how long enquiries, newsletter addresses, and job applications are kept before deletion.]",
+      /*
+       * No retention period is stated because the code cannot know one and
+       * inventing a number would be a commitment APEX has not made. What is
+       * written here is true of current practice and gives the reader a real
+       * remedy. Replace it with a specific period at legal review.
+       */
+      `We keep an enquiry or an application for as long as we need it to answer you or to consider you for a role, and remove it once it no longer serves that purpose. A newsletter address is kept until you unsubscribe. You can ask us to delete anything you have sent us at any time, by writing to ${CONTACT_EMAIL}.`,
     ],
   },
   {

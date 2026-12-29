@@ -24,15 +24,12 @@ export async function POST(request: Request) {
   const signup = { email, submittedAt: new Date().toISOString() };
   const webhookUrl = process.env.APEX_SUBSCRIBE_WEBHOOK_URL;
 
-  // Kept in the database whether or not a webhook is configured; previously a
-  // signup with no webhook was only written to the server log.
-  await recordSubmission("subscribe", signup, false);
-
   /*
-   * Tell the team about the signup. The address is already stored, so a mail
-   * failure is logged rather than reported to the visitor - telling them to
-   * retry would only create duplicate signups.
+   * Tell the team about the signup. A mail failure is logged rather than
+   * reported to the visitor - the address is stored either way, and telling
+   * someone to retry a signup that worked only creates duplicates.
    */
+  let emailed = false;
   try {
     const result = await sendAdminEmail({
       to: [SUBSCRIBE_NOTIFY_TO],
@@ -40,12 +37,25 @@ export async function POST(request: Request) {
       subject: `New newsletter subscriber - ${email}`,
       text: [`${email} has subscribed to the APEX newsletter.`, "", `Email:     ${email}`, `Subscribed: ${signup.submittedAt}`].join("\n"),
     });
+    emailed = result.delivered;
     if (!result.delivered) {
       console.error(`[mail:undelivered] subscriber ${email} stored but not emailed - no mail transport is configured. Intended: ${result.recipients.join(", ")}.`);
     }
   } catch (error) {
     console.error("APEX subscribe notification failed", error);
   }
+
+  /*
+   * Stored after the attempt, so `emailed` records what actually happened. It
+   * used to be written as a hard-coded false before the send and never updated,
+   * which made every newsletter signup in `submissions` look undelivered no
+   * matter how it went - the one thing the flag exists to tell you. Contact and
+   * apply have always recorded the real outcome; this now matches them.
+   *
+   * Nothing is lost by waiting: recordSubmission swallows its own errors, and
+   * the send above cannot throw past its catch.
+   */
+  await recordSubmission("subscribe", signup, emailed);
 
   if (webhookUrl) {
     try {
