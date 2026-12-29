@@ -15,7 +15,7 @@ import { sizedImage, imageSrcSet } from "@/shared/images";
  */
 const shell = "mx-auto w-[min(1640px,86%)]";
 const eyebrow = "block text-[10px] font-extrabold uppercase leading-tight tracking-[0.14em] text-hx-cyanInk";
-const readMore = "mt-auto inline-flex items-center gap-1.5 pt-3 text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-hx-cyanInk hover:text-[#00897E]";
+const readMore = "mt-auto inline-flex items-center gap-1.5 pt-3 text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-hx-cyanInk hover:text-sx-tealDark";
 
 export default async function AP_BlogsSections({ embedded = false, locale = "en" }: { embedded?: boolean; locale?: Locale }) {
   const { data } = await getCmsContent(locale);

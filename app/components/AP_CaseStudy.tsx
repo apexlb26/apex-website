@@ -27,7 +27,7 @@ export default function AP_CaseStudy({ content }: { content: CaseStudyContent })
             ))}
           </div>
 
-          <AP_CaseStudyButton className="mt-8 inline-flex items-center gap-2.5 text-[12px] font-extrabold uppercase tracking-[0.08em] text-hx-cyanInk transition-colors hover:text-[#00897E] [&_svg]:h-[14px] [&_svg]:w-[14px]">
+          <AP_CaseStudyButton className="mt-8 inline-flex items-center gap-2.5 text-[12px] font-extrabold uppercase tracking-[0.08em] text-hx-cyanInk transition-colors hover:text-sx-tealDark [&_svg]:h-[14px] [&_svg]:w-[14px]">
             {content.cta} <AP_Icon name="arrow-right" />
           </AP_CaseStudyButton>
         </div>

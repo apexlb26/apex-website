@@ -76,7 +76,7 @@ export default async function BlogPostPage({ params }: RouteProps) {
       <AP_Header labels={data.meta.labels} cta={data.meta.headerCta ?? ""} logo={data.meta.logo} logoAlt={data.meta.logoAlt} nav={data.nav} activePath="/blogs" />
       <main className="bg-white text-hx-ink">
         <article className="mx-auto w-[min(900px,88%)] py-[clamp(3rem,8vw,7rem)]">
-          <a href="/blogs" className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-hx-cyanInk hover:text-[#00897E]">← Back to Blogs</a>
+          <a href="/blogs" className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-hx-cyanInk hover:text-sx-tealDark">← Back to Blogs</a>
           <div className="mt-8 flex flex-wrap items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-hx-muted">
             {post.category ? <span>{post.category}</span> : null}
             {post.category && post.date ? <span aria-hidden="true">•</span> : null}

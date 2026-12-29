@@ -47,7 +47,7 @@ const eyebrow = "block text-[10px] font-extrabold uppercase leading-tight tracki
 const button = "inline-flex h-[34px] items-center justify-center gap-2 rounded px-[18px] text-[10.5px] font-extrabold uppercase tracking-[0.08em] transition-colors [&_svg]:h-[13px] [&_svg]:w-[13px]";
 const buttonPrimary = `${button} bg-cx-cyan2 text-white hover:bg-[#00695F]`;
 const buttonLight = `${button} bg-white text-cx-cyanInk hover:bg-[#eaf7fb]`;
-const textLink = "inline-flex items-center gap-2 text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-cx-cyanInk transition-colors hover:text-[#00897E] [&_svg]:h-[13px] [&_svg]:w-[13px]";
+const textLink = "inline-flex items-center gap-2 text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-cx-cyanInk transition-colors hover:text-sx-tealDark [&_svg]:h-[13px] [&_svg]:w-[13px]";
 /* Label column beside a content column; the content wraps underneath when cramped. */
 const split = "flex flex-wrap gap-x-2.5 gap-y-5";
 const splitLabel = "min-w-[min(16rem,100%)] shrink-0 grow-0 basis-64";
@@ -154,7 +154,7 @@ export default async function AP_CareersSections({ embedded = false, locale = "e
                       <span className="inline-flex items-center gap-1.5"><AP_Icon name="building" className="h-3 w-3" />{role.type}</span>
                     </div>
                     <p className="mt-[11px] text-[11px] leading-[1.55] text-cx-copy">{role.summary}</p>
-                    <a href="#apply" data-apply-role={role.title} className="mt-auto inline-flex items-center gap-1.5 pt-3 text-[10.5px] font-bold text-cx-cyanInk hover:text-[#00897E]">
+                    <a href="#apply" data-apply-role={role.title} className="mt-auto inline-flex items-center gap-1.5 pt-3 text-[10.5px] font-bold text-cx-cyanInk hover:text-sx-tealDark">
                       <span>{page.viewRoleLabel ?? ""}</span><AP_Icon name="arrow-right" className="h-3 w-3" />
                     </a>
                   </article>

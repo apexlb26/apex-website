@@ -127,7 +127,7 @@ export default function AP_Solutions({ content, standalone = false, embedded = f
           <span className={eyebrow}>{content.eyebrow}</span>
           <h2 className="mt-3 text-[clamp(26px,2.4vw,34px)] font-bold leading-[1.15] tracking-[-0.02em] text-hx-ink">{content.title}</h2>
           <p className="mt-4 max-w-[420px] text-[13px] leading-[1.7] text-hx-copy">{content.body}</p>
-          <Link href="/solutions" className="mt-5 inline-flex items-center gap-2 text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-hx-cyanInk transition-colors hover:text-[#00897E]">
+          <Link href="/solutions" className="mt-5 inline-flex items-center gap-2 text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-hx-cyanInk transition-colors hover:text-sx-tealDark">
             <span>{content.cta}</span><AP_Icon name="arrow-right" className="h-[13px] w-[13px]" />
           </Link>
         </div>

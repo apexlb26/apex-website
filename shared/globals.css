@@ -383,7 +383,7 @@ p, h1, h2, h3 { overflow-wrap: break-word; }
 
 
 /* Shared component primitives */
-.button-plain { background: transparent; color: #009B8E; box-shadow: none; border: 0; padding-inline: 0; }
+.button-plain { background: transparent; color: #0a7268; box-shadow: none; border: 0; padding-inline: 0; }
 .ap-textbox { width: 100%; border: 1px solid #CAD4D8; border-radius: 8px; background: #FBFCFC; padding: 12px 13px; color: var(--ink); outline: 0; font-size: 13px; font-weight: 500; }
 .ap-textbox:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(0,179,164,.10); background: #fff; }
 .ap-textarea { resize: vertical; min-height: 120px; }
@@ -1160,7 +1160,8 @@ p, h1, h2, h3 { overflow-wrap: break-word; }
 
 :root {
   --ap-ref-max: 1180px;
-  --ap-ref-cyan: #00897E;
+  /* white text sits on this: #00897E gave 4.30:1 and failed the 4.5:1 minimum */
+  --ap-ref-cyan: #0d7d70;
   --ap-ref-cyan-dark: #00695F;
   --ap-ref-ink: #0d2537;
   --ap-ref-copy: #5e6e79;
