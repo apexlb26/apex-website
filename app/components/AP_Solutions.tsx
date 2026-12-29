@@ -94,7 +94,7 @@ function SolutionsPage({ content, embedded = false }: { content: SolutionsConten
               id={item.key}
               className={`group relative ${places[index] ?? "row-[2]"} flex flex-col rounded-[28px] border border-sx-line bg-white p-[clamp(12px,2.5vh,28px)] shadow-[0_14px_34px_rgba(1,54,65,.07),0_1px_4px_rgba(1,54,65,.06)] transition hover:-translate-y-0.5 hover:shadow-[0_20px_44px_rgba(1,54,65,.12)]`}
             >
-              <span className="inline-flex w-fit rounded-xl bg-sx-mint px-3 py-1.5 text-[13px] font-bold tracking-[0.06em] text-sx-teal">{item.number}</span>
+              <span className="inline-flex w-fit rounded-xl bg-sx-mint px-3 py-1.5 text-[13px] font-bold tracking-[0.06em] text-sx-tealDark">{item.number}</span>
               <div className="mt-5 flex items-start gap-4">
                 <span className="grid h-[clamp(46px,6.6vh,68px)] w-[clamp(46px,6.6vh,68px)] shrink-0 place-items-center rounded-[20px] bg-[linear-gradient(150deg,#eaf7f5,#d6efeb)]">
                   <AP_Icon name={item.icon} className="h-8 w-8 text-sx-teal" />

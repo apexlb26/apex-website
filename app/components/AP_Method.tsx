@@ -6,6 +6,29 @@ import AP_Icon from "@/app/components/AP_Icon";
 const shell = "mx-auto w-[min(1640px,86%)]";
 
 /*
+ * Phrases that describe nothing. Lighthouse's link-text audit fails any link whose
+ * accessible name is one of these, however few of them there are - so cutting the
+ * five per-step links down to one did not help while the one still read "Learn
+ * more". An aria-label does not rescue it either; the audit reads the visible text.
+ */
+const UNDESCRIPTIVE = new Set([
+  "learn more", "learn", "more", "read more", "click here", "click", "here",
+  "start", "right here", "more info", "find out more", "see more", "this",
+]);
+
+/**
+ * A label that says where the link goes. The CMS has one already - the section
+ * eyebrow, "THE APEX METHOD" / "منهجية APEX" - which names the destination page
+ * in both locales, so nothing new has to be authored and nothing is hard-coded
+ * in English. The CMS value is used as-is once it says something of its own.
+ */
+function methodLinkLabel(content: MethodContent) {
+  const cta = (content.stepCta ?? "").trim();
+  if (cta && !UNDESCRIPTIVE.has(cta.toLowerCase())) return cta;
+  return (content.eyebrow ?? "").trim() || cta;
+}
+
+/*
  * `linkToMethodPage` is set by the home page, which shows this as a preview. The
  * /method screens render the same section as the page itself, so they leave it off
  * rather than link to where the reader already is.
@@ -58,10 +81,9 @@ export default function AP_Method({ content, standalone = false, linkToMethodPag
           <div className="mt-8 flex justify-center">
             <Link
               href="/method"
-              aria-label={`${content.stepCta ?? ""} — ${content.eyebrow ?? ""}`.trim().replace(/^—\s*/, "")}
               className="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-hx-cyanInk transition-colors hover:text-sx-tealDark"
             >
-              <span>{content.stepCta ?? ""}</span><AP_Icon name="arrow-right" className="h-3 w-3" />
+              <span>{methodLinkLabel(content)}</span><AP_Icon name="arrow-right" className="h-3 w-3" />
             </Link>
           </div>
         )}

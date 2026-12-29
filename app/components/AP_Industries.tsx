@@ -45,7 +45,7 @@ export default function AP_Industries({ content, mark, standalone = false, embed
     );
 
     const chip = (n: string) => (
-      <span className="inline-flex w-fit rounded-lg border border-sx-line bg-sx-mint px-2.5 py-1 text-[11px] font-bold tracking-[0.06em] text-sx-teal">{n}</span>
+      <span className="inline-flex w-fit rounded-lg border border-sx-line bg-sx-mint px-2.5 py-1 text-[11px] font-bold tracking-[0.06em] text-sx-tealDark">{n}</span>
     );
 
     const tile = (icon: typeof content.items[number]["icon"]) => (

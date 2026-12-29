@@ -139,7 +139,7 @@ export default function AP_ContactModal({ content, labels }: { content?: Contact
         <div className="min-w-[min(340px,100%)] flex-[1.5] basis-[56%] p-8">
           {status === "sent" ? (
             <div className="flex h-full flex-col items-center justify-center py-8 text-center">
-              <span className="grid h-16 w-16 place-items-center rounded-full bg-sx-mint text-sx-teal">
+              <span className="grid h-16 w-16 place-items-center rounded-full bg-sx-mint text-sx-tealDark">
                 <AP_Icon name="check-circle" className="h-8 w-8" />
               </span>
               <h3 className="mt-5 text-[20px] font-bold tracking-[-0.02em] text-hx-ink">{content.successTitle}</h3>
