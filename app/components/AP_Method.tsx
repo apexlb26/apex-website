@@ -5,7 +5,12 @@ import AP_Icon from "@/app/components/AP_Icon";
 /* No media queries: the step row is a wrapping flex line closed by ghost items. */
 const shell = "mx-auto w-[min(1640px,86%)]";
 
-export default function AP_Method({ content, standalone = false }: { content: MethodContent; standalone?: boolean }) {
+/*
+ * `linkToMethodPage` is set by the home page, which shows this as a preview. The
+ * /method screens render the same section as the page itself, so they leave it off
+ * rather than link to where the reader already is.
+ */
+export default function AP_Method({ content, standalone = false, linkToMethodPage = false }: { content: MethodContent; standalone?: boolean; linkToMethodPage?: boolean }) {
   const steps = content.steps ?? [];
 
   return (
@@ -37,13 +42,29 @@ export default function AP_Method({ content, standalone = false }: { content: Me
 
               <strong className="mt-4 block text-[14px] font-bold text-hx-ink">{step.title}</strong>
               <p className="mt-2 max-w-[210px] text-[11px] leading-[1.5] text-hx-copy">{step.body}</p>
-              <Link href="/method" className="mt-3 inline-flex items-center gap-1.5 text-[10.5px] font-bold text-hx-cyanInk hover:text-[#00897E]">
-                <span>{content.stepCta ?? ""}</span><AP_Icon name="arrow-right" className="h-3 w-3" />
-              </Link>
             </li>
           ))}
           {Array.from({ length: 4 }).map((_, ghost) => <li key={`ghost-${ghost}`} aria-hidden="true" className="h-0 min-w-[min(220px,100%)] flex-1 basis-1/5" />)}
         </ol>
+
+        {/*
+          One link, not one per step. Five of these used to sit under the steps, all
+          reading the same word and all pointing at /method - which tells a reader
+          tabbing through them nothing about where any of them goes. The accessible
+          name is built from the section title so it stays descriptive whatever short
+          label the CMS carries.
+        */}
+        {linkToMethodPage && (
+          <div className="mt-8 flex justify-center">
+            <Link
+              href="/method"
+              aria-label={`${content.stepCta ?? ""} — ${content.eyebrow ?? ""}`.trim().replace(/^—\s*/, "")}
+              className="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-hx-cyanInk transition-colors hover:text-sx-tealDark"
+            >
+              <span>{content.stepCta ?? ""}</span><AP_Icon name="arrow-right" className="h-3 w-3" />
+            </Link>
+          </div>
+        )}
       </div>
     </section>
   );

@@ -25,7 +25,7 @@ export default async function AP_HomeScreen({ locale = "en" }: { locale?: Locale
         <AP_Solutions content={data.solutions} standalone embedded />
         <AP_Industries mark={data.meta.logoMark} content={data.industries} standalone embedded />
         <AP_CaseStudy content={data.caseStudy} />
-        <AP_Method content={data.method} standalone />
+        <AP_Method content={data.method} standalone linkToMethodPage />
         <AP_CtaBand content={data.method} />
       </main>
       <AP_Footer labels={data.meta.labels} logo={data.meta.logo} logoAlt={data.meta.logoAlt} nav={nav} content={footer} social={data.social} />
