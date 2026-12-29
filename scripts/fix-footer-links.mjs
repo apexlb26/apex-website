@@ -32,6 +32,39 @@ const REWRITE = new Map([["/#privacy", "/privacy"]]);
 /** Links with no destination at all. Removed rather than left silently dead. */
 const DROP = new Set(["/#terms", "/#security", "/solutions#cloud"]);
 
+/*
+ * The real APEX profiles, replacing the networks' own front pages. Stored
+ * canonically: the company page rather than its /posts/ tab, and the Instagram
+ * handle without the ?evlk= share token it was copied with.
+ */
+const SOCIAL = {
+  linkedin: "https://www.linkedin.com/company/apexailb/",
+  instagram: "https://www.instagram.com/apexlb.tech",
+};
+
+/** True for a value that names the network but no account on it. */
+function isBareNetworkHome(value, host) {
+  if (!value) return true;
+  try {
+    const url = new URL(value);
+    return url.hostname.replace(/^www\./, "").toLowerCase() === host && url.pathname.replace(/\/+$/, "") === "";
+  } catch {
+    return false;
+  }
+}
+
+function fixSocial(social, locale) {
+  if (!social) return social;
+  const next = { ...social };
+  for (const [key, host] of [["linkedin", "linkedin.com"], ["instagram", "instagram.com"]]) {
+    if (isBareNetworkHome(social[key], host)) {
+      changes.push(`${locale} / social: ${key} ${social[key] || "(empty)"} -> ${SOCIAL[key]}`);
+      next[key] = SOCIAL[key];
+    }
+  }
+  return next;
+}
+
 const changes = [];
 
 function fixList(list, where) {
@@ -72,14 +105,15 @@ try {
       continue;
     }
 
-    const before = JSON.stringify(footer);
+    const before = JSON.stringify({ footer, social: doc.data?.social });
+    const repairedSocial = fixSocial(doc.data?.social, locale);
     const repaired = {
       ...footer,
       columns: footer.columns?.map((column) => ({ ...column, links: fixList(column.links, `${locale} / ${column.title}`) })),
       legalLinks: fixList(footer.legalLinks, `${locale} / legal`),
     };
 
-    if (JSON.stringify(repaired) === before) {
+    if (JSON.stringify({ footer: repaired, social: repairedSocial }) === before) {
       console.log(`= ${locale}: already correct`);
       continue;
     }
@@ -95,7 +129,15 @@ try {
      */
     await content.updateOne(
       { _id: locale },
-      { $set: { "data.footer": repaired, updatedAt: new Date(), updatedBy: "fix-footer-links script" }, $inc: { version: 1 } },
+      {
+        $set: {
+          "data.footer": repaired,
+          ...(repairedSocial ? { "data.social": repairedSocial } : {}),
+          updatedAt: new Date(),
+          updatedBy: "fix-footer-links script",
+        },
+        $inc: { version: 1 },
+      },
     );
     console.log(`* ${locale}: updated`);
   }
