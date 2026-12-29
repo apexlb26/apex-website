@@ -37,7 +37,13 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const { id } = await params;
 
   const requested = Number(new URL(request.url).searchParams.get("w"));
-  const width = WIDTHS.find((w) => w >= requested) ?? (requested ? WIDTHS[WIDTHS.length - 1] : 0);
+  /*
+   * No `w` at all means "full size", which is width 0 here - the resize below
+   * reads that as the 1600px ceiling. It has to be checked before the lookup:
+   * `Number(null)` is 0, and `WIDTHS.find(w => w >= 0)` matches 480, so asking
+   * for the full image used to return the smallest variant.
+   */
+  const width = requested > 0 ? WIDTHS.find((w) => w >= requested) ?? WIDTHS[WIDTHS.length - 1] : 0;
   const key = `${id}:${width}`;
 
   /*

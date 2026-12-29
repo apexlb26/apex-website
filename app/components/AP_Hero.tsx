@@ -7,9 +7,31 @@ import { BRAND_LOGO, BRAND_LOGO_ALT } from "@/shared/brand";
 
 /* No media queries: copy and visual are flex children that wrap. */
 const shell = "mx-auto w-[min(1640px,86%)]";
+
+/*
+ * The hero artwork, described to the browser so it can both reserve the space and
+ * pick a sensible file. The widths match the variants /api/media/[id] will encode;
+ * the intrinsic size is the stored art's, and only its ratio matters here - CSS
+ * caps the displayed width at 780px.
+ */
+const MEDIA_WIDTHS = [480, 800, 1200, 1600];
+const ART_WIDTH = 1315;
+const ART_HEIGHT = 1197;
+
+const sized = (src: string, width: number) => `${src}${src.includes("?") ? "&" : "?"}w=${width}`;
+
+/*
+ * Only /api/media resizes to a requested width. The build-time asset under
+ * /api/assets is served as-is, so offering a srcSet for it would hand the browser
+ * four width descriptors that are not true of the file behind them.
+ */
+const resizable = (src: string) => src.startsWith("/api/media/");
 const button = "inline-flex h-[36px] items-center justify-center gap-2 rounded px-[18px] text-[10.5px] font-extrabold uppercase tracking-[0.08em] transition-colors [&_svg]:h-[13px] [&_svg]:w-[13px]";
 
 export default function AP_Hero({ hero }: { hero: HeroContent }) {
+  // Held in a const so the narrowing survives into the srcSet callback below.
+  const art = hero.image;
+
   return (
     <section id="hero" className="border-b border-hx-line bg-[linear-gradient(180deg,#ffffff_0%,#f7fbfe_100%)]">
       <div className={`${shell} flex flex-wrap items-center gap-x-10 gap-y-8 py-[clamp(2rem,3.5vw,3.25rem)]`}>
@@ -49,11 +71,23 @@ export default function AP_Hero({ hero }: { hero: HeroContent }) {
         </div>
 
         <div className="min-w-[min(420px,100%)] flex-1 basis-[54%]">
-          {hero.image
+          {art
             ? <img
-                src={hero.image}
+                src={resizable(art) ? sized(art, 1200) : art}
+                srcSet={resizable(art) ? MEDIA_WIDTHS.map((w) => `${sized(art, w)} ${w}w`).join(", ") : undefined}
+                sizes={resizable(art) ? "(max-width: 900px) 86vw, 780px" : undefined}
                 alt={hero.imageAlt ?? ""}
-                loading="lazy"
+                /*
+                 * This is the LCP element, so it is fetched eagerly and at high
+                 * priority rather than being left to the lazy queue. The intrinsic
+                 * size is declared so the browser reserves the box before the bytes
+                 * land - without it the section below shifted as the art arrived.
+                 */
+                width={ART_WIDTH}
+                height={ART_HEIGHT}
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
                 /* the artwork carries its own near-white ground; multiply plus a soft
                    edge mask keeps its bounding box from showing on the hero gradient */
                 className="ap-hero-art mx-auto h-auto w-full max-w-[780px] mix-blend-multiply"
