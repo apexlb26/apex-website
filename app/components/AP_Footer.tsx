@@ -4,10 +4,21 @@ import type { FooterContent, NavItem, SocialContent, UiLabels } from "@/shared/t
 import AP_SocialLinks from "@/app/components/AP_SocialLinks";
 import AP_SubscribeForm from "@/app/components/AP_SubscribeForm";
 import AP_CookiePreferences from "@/app/components/AP_CookiePreferences";
+import AP_ContactLink from "@/app/components/AP_ContactLink";
 import { BRAND_LOGO, BRAND_LOGO_ALT } from "@/shared/brand";
 
 /* No media queries: one wrapping flex row of columns. */
 const shell = "mx-auto w-[min(1640px,86%)]";
+
+const legalLink = "text-[10.5px] text-hx-muted transition-colors duration-150 hover:text-hx-cyanInk";
+const columnLink = "inline-block text-[11.5px] leading-[1.45] text-hx-copy transition-colors duration-150 hover:text-hx-cyanInk";
+
+/*
+ * Whatever the CMS spells it as, a link at the contact anchor means "open the
+ * contact form". It appears in the Company column as well as the legal row, so
+ * both renderers check it.
+ */
+const isContactHref = (href: string) => /^\/(?:ar\/)?#contact$/.test(href?.trim() ?? "");
 
 export default function AP_Footer({ nav, content, social, logo = "/api/assets/logo/apex-logo.svg", logoAlt = "APEX", labels }: { nav: NavItem[]; content: FooterContent; social: SocialContent; logo?: string; logoAlt?: string; labels?: UiLabels }) {
   // Fall back to the primary nav if a stored payload predates the column model.
@@ -34,11 +45,11 @@ export default function AP_Footer({ nav, content, social, logo = "/api/assets/lo
             <ul className="mt-4 flex list-none flex-col gap-2.5 p-0">
               {column.links.map((link) => (
                 <li key={`${column.title}-${link.label}`}>
-                  <Link
-                    prefetch={false}
-                    href={link.href}
-                    className="inline-block text-[11.5px] leading-[1.45] text-hx-copy transition-colors duration-150 hover:text-hx-cyanInk"
-                  >{link.label}</Link>
+                  {isContactHref(link.href) ? (
+                    <AP_ContactLink icon="none" className={columnLink}>{link.label}</AP_ContactLink>
+                  ) : (
+                    <Link prefetch={false} href={link.href} className={columnLink}>{link.label}</Link>
+                  )}
                 </li>
               ))}
             </ul>
@@ -60,12 +71,21 @@ export default function AP_Footer({ nav, content, social, logo = "/api/assets/lo
           <span className="text-[10.5px] text-hx-muted">© {new Date().getFullYear()} {content.legal}</span>
           <div className="flex flex-wrap gap-x-7 gap-y-2">
             {(content.legalLinks ?? []).map((link) => (
-              <Link
-                key={link.label}
-                prefetch={false}
-                href={link.href}
-                className="text-[10.5px] text-hx-muted transition-colors duration-150 hover:text-hx-cyanInk"
-              >{link.label}</Link>
+              /*
+               * Contact is a modal, not a section, so no href can ever reach it -
+               * "/#contact" simply did nothing. Render the trigger the rest of the
+               * site uses instead of a link to an anchor that cannot exist.
+               */
+              isContactHref(link.href) ? (
+                <AP_ContactLink key={link.label} icon="none" className={legalLink}>{link.label}</AP_ContactLink>
+              ) : (
+                <Link
+                  key={link.label}
+                  prefetch={false}
+                  href={link.href}
+                  className={legalLink}
+                >{link.label}</Link>
+              )
             ))}
             <AP_CookiePreferences />
           </div>
